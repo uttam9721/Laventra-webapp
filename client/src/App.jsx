@@ -6,12 +6,18 @@ import {
   useNavigate,
   useLocation,
 } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
 import {
-  INITIAL_PROFILES,
-  INITIAL_CONVERSATIONS,
-  INITIAL_USER,
-  PLANS,
-} from './data/laventraData';
+  useProfilesQuery,
+  useUserQuery,
+  useConversationsQuery,
+  usePlansQuery,
+  useToggleLikeMutation,
+  useSendInterestMutation,
+  useUpdateUserMutation,
+  useSelectPlanMutation,
+  useSendMessageMutation,
+} from './hooks/useLaventraData';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import HomePage from './components/HomePage';
@@ -52,26 +58,13 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const { isAuthenticated, logout } = useAuth();
   const [theme, setTheme] = useState('light');
   const [previousPage, setPreviousPage] = useState('home');
   const [activeChatId, setActiveChatId] = useState('p3');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const [loggedIn, setLoggedIn] = useState(true);
-  const [user, setUser] = useState(INITIAL_USER);
-  const [profiles, setProfiles] = useState(INITIAL_PROFILES);
-  const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-
   const [modalState, setModalState] = useState(null);
   const [toasts, setToasts] = useState([]);
-
-  const currentPage = location.pathname.startsWith('/profile/')
-    ? 'detail'
-    : ROUTE_TO_PAGE[location.pathname] || 'home';
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
 
   const showToast = useCallback((msg, icon = 'sparkles') => {
     const id = Date.now() + Math.random();
@@ -80,6 +73,25 @@ export default function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 2600);
   }, []);
+
+  const { data: profiles = [] } = useProfilesQuery();
+  const { data: user = null } = useUserQuery();
+  const { data: conversations = {} } = useConversationsQuery();
+  const { data: plans = [] } = usePlansQuery();
+
+  const toggleLikeMutation = useToggleLikeMutation(showToast);
+  const sendInterestMutation = useSendInterestMutation(showToast);
+  const updateUserMutation = useUpdateUserMutation(showToast);
+  const selectPlanMutation = useSelectPlanMutation(showToast);
+  const sendMessageMutation = useSendMessageMutation();
+
+  const currentPage = location.pathname.startsWith('/profile/')
+    ? 'detail'
+    : ROUTE_TO_PAGE[location.pathname] || 'home';
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const goToPage = useCallback(
     (page) => {
@@ -115,38 +127,6 @@ export default function App() {
     [location.pathname, navigate]
   );
 
-  const handleToggleLike = useCallback(
-    (id) => {
-      setProfiles((prev) =>
-        prev.map((p) => {
-          if (p.id !== id) return p;
-          const nextLiked = !p.liked;
-          showToast(
-            nextLiked
-              ? `${p.name} added to Liked`
-              : `${p.name} removed from Liked`,
-            'heart'
-          );
-          return { ...p, liked: nextLiked };
-        })
-      );
-    },
-    [showToast]
-  );
-
-  const handleSendInterest = useCallback(
-    (id) => {
-      setProfiles((prev) =>
-        prev.map((p) => {
-          if (p.id !== id || p.status !== 'none') return p;
-          showToast(`Interest sent to ${p.name}!`, 'send');
-          return { ...p, status: 'sent' };
-        })
-      );
-    },
-    [showToast]
-  );
-
   const handleOpenChat = useCallback(
     (id) => {
       setActiveChatId(id);
@@ -155,50 +135,15 @@ export default function App() {
     [goToPage]
   );
 
-  const handleSendMessage = useCallback((profileId, text) => {
-    const time = new Date()
-      .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-      .toLowerCase();
-    setConversations((prev) => ({
-      ...prev,
-      [profileId]: [...(prev[profileId] || []), { from: 'me', text, time }],
-    }));
-
-    setTimeout(() => {
-      const t2 = new Date()
-        .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-        .toLowerCase();
-      setConversations((prev) => ({
-        ...prev,
-        [profileId]: [
-          ...(prev[profileId] || []),
-          {
-            from: 'them',
-            text: 'Thank you for sharing! My family would love to connect over a call this weekend.',
-            time: t2,
-          },
-        ],
-      }));
-    }, 900);
-  }, []);
-
-  const handleSaveUser = useCallback(
-    (updated) => {
-      setUser(updated);
-      showToast('Meri Profile updated!', 'check-circle-2');
-    },
-    [showToast]
-  );
-
-  const handleLogoutClick = useCallback(() => {
-    if (loggedIn) {
-      setLoggedIn(false);
+  const handleLogoutClick = useCallback(async () => {
+    if (isAuthenticated) {
+      await logout();
       goToPage('loggedout');
       showToast('Logged out successfully', 'log-out');
     } else {
       setModalState({ type: 'otp' });
     }
-  }, [loggedIn, goToPage, showToast]);
+  }, [isAuthenticated, logout, goToPage, showToast]);
 
   const matchCount = profiles.filter((p) => p.status === 'mutual').length;
   const likedCount = profiles.filter((p) => p.liked).length;
@@ -212,8 +157,8 @@ export default function App() {
         currentPage={currentPage}
         onNavigate={goToPage}
         onJump={handleJump}
-        loggedIn={loggedIn}
-        user={user}
+        loggedIn={isAuthenticated}
+        user={user || { name: 'Guest', plan: 'Free' }}
         matchCount={matchCount}
         likedCount={likedCount}
         chatCount={chatCount}
@@ -241,13 +186,14 @@ export default function App() {
             element={
               <HomePage
                 profiles={profiles}
-                userPlan={user.plan}
+                plans={plans}
+                userPlan={user?.plan || 'Free'}
                 theme={theme}
                 onSetTheme={setTheme}
                 onOpenOtpModal={() => setModalState({ type: 'otp' })}
                 onOpenDetail={openProfileDetailPage}
-                onToggleLike={handleToggleLike}
-                onSendInterest={handleSendInterest}
+                onToggleLike={(id) => toggleLikeMutation.mutate(id)}
+                onSendInterest={(id) => sendInterestMutation.mutate(id)}
                 onOpenChat={handleOpenChat}
                 onNavigate={goToPage}
                 onJump={handleJump}
@@ -269,8 +215,8 @@ export default function App() {
                   allProfiles={profiles}
                   previousPage={previousPage}
                   onBack={() => goToPage(previousPage || 'home')}
-                  onToggleLike={handleToggleLike}
-                  onSendInterest={handleSendInterest}
+                  onToggleLike={(id) => toggleLikeMutation.mutate(id)}
+                  onSendInterest={(id) => sendInterestMutation.mutate(id)}
                   onOpenChat={handleOpenChat}
                   onOpenDetail={openProfileDetailPage}
                 />
@@ -296,7 +242,7 @@ export default function App() {
                 <LikedPage
                   profiles={profiles}
                   onOpenDetail={openProfileDetailPage}
-                  onToggleLike={handleToggleLike}
+                  onToggleLike={(id) => toggleLikeMutation.mutate(id)}
                   onNavigate={goToPage}
                 />
               </main>
@@ -311,7 +257,9 @@ export default function App() {
                   conversations={conversations}
                   activeChatId={activeChatId}
                   onSelectChat={setActiveChatId}
-                  onSendMessage={handleSendMessage}
+                  onSendMessage={(profileId, text) =>
+                    sendMessageMutation.mutate({ profileId, text })
+                  }
                   onOpenDetail={openProfileDetailPage}
                 />
               </main>
@@ -321,7 +269,11 @@ export default function App() {
             path="/profile"
             element={
               <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-                <ProfilePage user={user} onSaveUser={handleSaveUser} />
+                <ProfilePage
+                  user={user}
+                  isAuthenticated={isAuthenticated}
+                  onSaveUser={(updated) => updateUserMutation.mutate(updated)}
+                />
               </main>
             }
           />
@@ -344,8 +296,7 @@ export default function App() {
         {modalState?.type === 'otp' && (
           <OtpLoginModal
             onClose={() => setModalState(null)}
-            onLogin={() => {
-              setLoggedIn(true);
+            onLoginSuccess={() => {
               setModalState(null);
               if (currentPage === 'loggedout') goToPage('home');
               showToast('Logged in to Laventra!', 'check-circle-2');
@@ -354,13 +305,12 @@ export default function App() {
         )}
         {modalState?.type === 'plan' && (
           <PlanModal
-            plan={PLANS.find((p) => p.id === modalState.planId)}
+            plan={plans.find((p) => p.id === modalState.planId || p.tier === modalState.planId)}
             billing={modalState.billing}
             onClose={() => setModalState(null)}
             onActivate={(planId) => {
-              setUser((prev) => ({ ...prev, plan: planId }));
+              selectPlanMutation.mutate(planId);
               setModalState(null);
-              showToast(`${planId} Plan activated!`, 'crown');
             }}
           />
         )}

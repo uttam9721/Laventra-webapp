@@ -18,7 +18,6 @@ import {
   IMG_GREEN,
   IMG_PINK,
   IMG_HERO_COUPLE,
-  PLANS,
   FAQS,
 } from '../data/laventraData';
 
@@ -26,6 +25,7 @@ const COMMUNITIES = ['All', 'Hindu', 'Sikh', 'Muslim'];
 
 export default function HomePage({
   profiles,
+  plans = [],
   userPlan,
   theme,
   onSetTheme,
@@ -817,7 +817,7 @@ export default function HomePage({
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {PLANS.map((plan) => {
+            {plans.map((plan) => {
               const price = billing === 'annual' ? plan.annual : plan.monthly;
               const isActive = userPlan === plan.id;
               return (

@@ -1,9 +1,41 @@
+import { useState } from 'react';
 import { X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-export function OtpLoginModal({ onClose, onLogin }) {
-  const handleSubmit = (e) => {
+export function OtpLoginModal({ onClose, onLoginSuccess }) {
+  const { sendOtp, verifyOtp } = useAuth();
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    onLogin();
+    setError('');
+    setLoading(true);
+    try {
+      await sendOtp(phone.trim(), '+91');
+      setOtpSent(true);
+    } catch (err) {
+      setError(err.message || 'Failed to send OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await verifyOtp(phone.trim(), otp.trim(), '+91');
+      onLoginSuccess();
+    } catch (err) {
+      setError(err.message || 'Invalid OTP');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -21,33 +53,54 @@ export function OtpLoginModal({ onClose, onLogin }) {
         </button>
       </div>
       <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-        Sign in with your mobile number. Demo OTP <strong>819553</strong> logs
-        you in immediately.
+        {otpSent
+          ? `Enter the 6-digit OTP sent to +91 ${phone}.`
+          : 'Sign in with your 10-digit mobile number via Twilio OTP.'}
       </p>
-      <form onSubmit={handleSubmit} className="space-y-3.5">
-        <input
-          type="tel"
-          maxLength={10}
-          defaultValue="9721039470"
-          placeholder="9876543210"
-          className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-          required
-        />
-        <input
-          type="text"
-          maxLength={6}
-          defaultValue="819553"
-          placeholder="6-digit OTP"
-          className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm tracking-widest font-bold"
-          required
-        />
-        <button
-          type="submit"
-          className="w-full py-3 rounded-xl btn-primary text-sm font-bold"
-        >
-          Verify & Login
-        </button>
-      </form>
+      {error && (
+        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs font-medium">
+          {error}
+        </div>
+      )}
+      {!otpSent ? (
+        <form onSubmit={handleSendOtp} className="space-y-3.5">
+          <input
+            type="tel"
+            maxLength={10}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="9876543210"
+            className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
+          >
+            {loading ? 'Sending OTP...' : 'Send OTP'}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+          <input
+            type="text"
+            maxLength={6}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            placeholder="6-digit OTP"
+            className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm tracking-widest font-bold"
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
+          >
+            {loading ? 'Verifying...' : 'Verify & Login'}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

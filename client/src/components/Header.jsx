@@ -1,4 +1,5 @@
-import { PanelLeft, Moon, Sun, Heart } from 'lucide-react';
+import { PanelLeft, Moon, Sun, Heart, Languages } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const PAGE_TITLES = {
   home: 'Laventra',
@@ -20,6 +21,8 @@ export default function Header({
   likedCount,
   onOpenOtpModal,
 }) {
+  const { language, setLanguage, t } = useLanguage();
+
   return (
     <header className="sticky top-0 z-30 surface-card border-x-0 border-t-0 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -96,6 +99,19 @@ export default function Header({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl btn-secondary text-xs font-semibold">
+            <Languages className="w-3.5 h-3.5 opacity-75" />
+            <select
+              aria-label="Select Language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="bg-transparent focus:outline-none cursor-pointer"
+            >
+              <option value="en" className="text-black">EN</option>
+              <option value="hi" className="text-black">हिन्दी</option>
+              <option value="hg" className="text-black">Hinglish</option>
+            </select>
+          </div>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -124,14 +140,14 @@ export default function Header({
             onClick={onOpenOtpModal}
             className="hidden sm:inline-flex px-3.5 py-2 rounded-xl btn-secondary text-xs font-semibold"
           >
-            OTP Login
+            {t('otpLogin')}
           </button>
           <button
             type="button"
             onClick={onOpenOtpModal}
             className="px-4 py-2 rounded-xl btn-primary text-xs sm:text-sm font-semibold"
           >
-            Shuru Karein
+            {t('shuruKarein')}
           </button>
         </div>
       </div>

@@ -359,11 +359,51 @@ export function ChatPage({
   );
 }
 
-export function ProfilePage({ user, onSaveUser }) {
-  const [form, setForm] = useState(user);
+const PROFILE_STEPS = [
+  { id: 1, title: 'Basic Details' },
+  { id: 2, title: 'Cultural & Contact' },
+  { id: 3, title: 'Education & Career' },
+  { id: 4, title: 'Family & About' },
+];
 
+export function ProfilePage({ user, isAuthenticated, onSaveUser }) {
+  const [form, setForm] = useState(
+    user || {
+      name: '',
+      age: '',
+      city: '',
+      height: '',
+      religion: '',
+      community: '',
+      phone: '',
+      profession: '',
+      education: '',
+      income: '',
+      familyType: '',
+      diet: '',
+      hobbies: '',
+      about: '',
+    }
+  );
+  const [step, setStep] = useState(1);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-lg mx-auto my-12 surface-card rounded-3xl p-8 text-center space-y-4 animate-fade-up">
+        <h1 className="font-serif-brand text-2xl font-bold">
+          Login Required
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+          Please sign in via OTP to view and edit your matrimonial profile.
+        </p>
+      </div>
+    );
+  }
+
+  const displayName = user?.name || form.name || 'New Member';
+  const displayAge = user?.age || form.age || '';
   const initials =
-    user.name
+    displayName
       .split(' ')
       .map((w) => w[0])
       .join('')
@@ -380,6 +420,10 @@ export function ProfilePage({ user, onSaveUser }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (step < PROFILE_STEPS.length) {
+      setStep((s) => s + 1);
+      return;
+    }
     onSaveUser(form);
   };
 
@@ -392,7 +436,7 @@ export function ProfilePage({ user, onSaveUser }) {
           </div>
           <div>
             <h1 className="font-serif-brand text-2xl sm:text-3xl font-bold">
-              {user.name}, {user.age}
+              {displayName}{displayAge ? `, ${displayAge}` : ''}
             </h1>
             <div
               className="text-xs sm:text-sm mt-0.5 flex flex-wrap items-center gap-2"
@@ -402,7 +446,7 @@ export function ProfilePage({ user, onSaveUser }) {
                 Verified
               </span>
               <span>
-                {user.profession} · {user.city}
+                {user?.profession || form.profession || 'Complete your profile'} · {user?.city || form.city || 'India'}
               </span>
             </div>
           </div>
@@ -415,123 +459,263 @@ export function ProfilePage({ user, onSaveUser }) {
             className="font-serif-brand text-xl font-bold"
             style={{ color: 'var(--brand-primary)' }}
           >
-            {user.plan} Plan
+            {user?.plan || 'Free'} Plan
           </div>
         </div>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="surface-card rounded-3xl p-6 space-y-5"
+        className="surface-card rounded-3xl p-6 space-y-6"
       >
-        <h2 className="font-serif-brand text-xl font-bold">
-          Edit Meri Profile
-        </h2>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <label className="text-xs font-semibold block mb-1">
-              Full Name
-            </label>
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-              required
-            />
+            <h2 className="font-serif-brand text-xl font-bold">
+              Edit Meri Profile
+            </h2>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              Step {step} of {PROFILE_STEPS.length} ·{' '}
+              {PROFILE_STEPS[step - 1].title}
+            </p>
           </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Age</label>
-            <input
-              name="age"
-              type="number"
-              value={form.age}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-              required
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">City</label>
-            <input
-              name="city"
-              value={form.city}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-              required
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Height</label>
-            <input
-              name="height"
-              value={form.height}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">
-              Profession
-            </label>
-            <input
-              name="profession"
-              value={form.profession}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">
-              Education
-            </label>
-            <input
-              name="education"
-              value={form.education}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">
-              Annual Income
-            </label>
-            <input
-              name="income"
-              value={form.income}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">
-              Community
-            </label>
-            <input
-              name="community"
-              value={form.community}
-              onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-            />
+          <div className="text-xs font-bold" style={{ color: 'var(--brand-primary)' }}>
+            {Math.round((step / PROFILE_STEPS.length) * 100)}% Complete
           </div>
         </div>
-        <div>
-          <label className="text-xs font-semibold block mb-1">About Me</label>
-          <textarea
-            name="about"
-            rows={3}
-            value={form.about}
-            onChange={handleChange}
-            className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
-          />
+
+        {/* Stepper */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {PROFILE_STEPS.map((s) => {
+            const active = s.id === step;
+            const completed = s.id < step;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setStep(s.id)}
+                className={`p-2.5 rounded-2xl text-left transition border ${
+                  active
+                    ? 'btn-primary border-transparent'
+                    : completed
+                    ? 'surface-subtle border-pink-500/30'
+                    : 'btn-secondary'
+                }`}
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
+                  Step {s.id}
+                </div>
+                <div className="text-xs font-semibold truncate">{s.title}</div>
+              </button>
+            );
+          })}
         </div>
-        <div className="flex justify-end">
+
+        {/* Step 1: Basic Details */}
+        {step === 1 && (
+          <div className="grid sm:grid-cols-2 gap-4 animate-fade-up">
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Full Name
+              </label>
+              <input
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">Age</label>
+              <input
+                name="age"
+                type="number"
+                value={form.age}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">City</label>
+              <input
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">Height</label>
+              <input
+                name="height"
+                value={form.height}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Cultural & Contact */}
+        {step === 2 && (
+          <div className="grid sm:grid-cols-2 gap-4 animate-fade-up">
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Religion
+              </label>
+              <input
+                name="religion"
+                value={form.religion}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Community
+              </label>
+              <input
+                name="community"
+                value={form.community}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-semibold block mb-1">
+                Verified Mobile Number
+              </label>
+              <input
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Education & Career */}
+        {step === 3 && (
+          <div className="grid sm:grid-cols-2 gap-4 animate-fade-up">
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Profession
+              </label>
+              <input
+                name="profession"
+                value={form.profession}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Education
+              </label>
+              <input
+                name="education"
+                value={form.education}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-semibold block mb-1">
+                Annual Income
+              </label>
+              <input
+                name="income"
+                value={form.income}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Family & About */}
+        {step === 4 && (
+          <div className="space-y-4 animate-fade-up">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-semibold block mb-1">
+                  Family Type &amp; Status
+                </label>
+                <input
+                  name="familyType"
+                  value={form.familyType}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold block mb-1">Diet</label>
+                <input
+                  name="diet"
+                  value={form.diet}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                Hobbies
+              </label>
+              <input
+                name="hobbies"
+                value={form.hobbies}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold block mb-1">
+                About Me
+              </label>
+              <textarea
+                name="about"
+                rows={3}
+                value={form.about}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Buttons */}
+        <div
+          className="flex items-center justify-between pt-4 border-t"
+          style={{ borderColor: 'var(--border-soft)' }}
+        >
           <button
-            type="submit"
-            className="px-6 py-2.5 rounded-xl btn-primary text-sm font-bold"
+            type="button"
+            disabled={step === 1}
+            onClick={() => setStep((s) => Math.max(1, s - 1))}
+            className="px-5 py-2.5 rounded-xl btn-secondary text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
           >
-            Save Profile Changes
+            Previous
           </button>
+
+          {step < PROFILE_STEPS.length ? (
+            <button
+              type="submit"
+              className="px-6 py-2.5 rounded-xl btn-primary text-sm font-bold"
+            >
+              Next Step
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="px-6 py-2.5 rounded-xl btn-primary text-sm font-bold"
+            >
+              Save Profile Changes
+            </button>
+          )}
         </div>
       </form>
     </div>
