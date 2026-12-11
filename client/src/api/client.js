@@ -1,5 +1,7 @@
-export const API_BASE_URL = 'https://laventra.onrender.com/api/v1';
-export const SOCKET_URL = 'https://laventra.onrender.com';
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'https://laventra.onrender.com/api/v1';
+export const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || 'https://laventra.onrender.com';
 
 const TOKEN_KEY = 'laventra_access_token';
 const REFRESH_KEY = 'laventra_refresh_token';

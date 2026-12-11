@@ -44,7 +44,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.font-serif-brand { font-family: 'Playfair Display', Georgia, serif; }
+.font-serif-brand,
+h1,
+h2,
+h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
 
 .surface-card {
   background-color: var(--bg-card);

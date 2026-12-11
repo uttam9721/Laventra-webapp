@@ -17,7 +17,7 @@ const TRANSLATIONS = {
     stories: 'Stories',
     faq: 'FAQ',
     otpLogin: 'OTP Login',
-    shuruKarein: 'Shuru Karein',
+    shuruKarein: 'Get Started',
     logout: 'Logout',
     signIn: 'Sign In',
     heroBadge: "India's Family-First Matrimony Platform",
@@ -25,7 +25,7 @@ const TRANSLATIONS = {
     heroTitle2: 'dil se jude.',
     heroSubtitle:
       'Verified Indian matrimonial profiles, thoughtful family compatibility, and respectful conversations—crafted for modern youth and trusted by Indian parents.',
-    registerFree: 'Shuru Karein · Register Free',
+    registerFree: 'Get Started · Register Free',
     findMatches: 'Find Matches',
     whyTrust: 'Why Families Trust Laventra',
     designedFor: 'Designed for Serious, Respectful Rishtas',

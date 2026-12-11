@@ -9,6 +9,8 @@ import {
 import { useAuth } from './context/AuthContext';
 import {
   useProfilesQuery,
+  useShortlistQuery,
+  useInterestsQuery,
   useUserQuery,
   useConversationsQuery,
   usePlansQuery,
@@ -74,9 +76,12 @@ export default function App() {
     }, 2600);
   }, []);
 
-  const { data: profiles = [] } = useProfilesQuery();
+  const { data: profiles = [], isLoading: profilesLoading } = useProfilesQuery();
+  const { data: shortlist = [] } = useShortlistQuery();
+  const { data: interests = { mutual: [], received: [], sent: [] } } =
+    useInterestsQuery();
   const { data: user = null } = useUserQuery();
-  const { data: conversations = {} } = useConversationsQuery();
+  const { data: conversations = [] } = useConversationsQuery();
   const { data: plans = [] } = usePlansQuery();
 
   const toggleLikeMutation = useToggleLikeMutation(showToast);
@@ -138,37 +143,42 @@ export default function App() {
   const handleLogoutClick = useCallback(async () => {
     if (isAuthenticated) {
       await logout();
-      goToPage('loggedout');
+      goToPage('home');
       showToast('Logged out successfully', 'log-out');
     } else {
       setModalState({ type: 'otp' });
     }
   }, [isAuthenticated, logout, goToPage, showToast]);
 
-  const matchCount = profiles.filter((p) => p.status === 'mutual').length;
-  const likedCount = profiles.filter((p) => p.liked).length;
-  const chatCount = Object.keys(conversations).length;
+  const matchCount = interests?.mutual?.length || profiles.length;
+  const likedCount = shortlist.length || profiles.filter((p) => p.liked).length;
+  const chatCount = Array.isArray(conversations)
+    ? conversations.length
+    : Object.keys(conversations).length;
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        currentPage={currentPage}
-        onNavigate={goToPage}
-        onJump={handleJump}
-        loggedIn={isAuthenticated}
-        user={user || { name: 'Guest', plan: 'Free' }}
-        matchCount={matchCount}
-        likedCount={likedCount}
-        chatCount={chatCount}
-        onOpenOtpModal={() => setModalState({ type: 'otp' })}
-        onLogoutClick={handleLogoutClick}
-      />
+      {isAuthenticated && (
+        <Sidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          currentPage={currentPage}
+          onNavigate={goToPage}
+          onJump={handleJump}
+          loggedIn={isAuthenticated}
+          user={user || { name: 'Guest', plan: 'Free' }}
+          matchCount={matchCount}
+          likedCount={likedCount}
+          chatCount={chatCount}
+          onOpenOtpModal={() => setModalState({ type: 'otp' })}
+          onLogoutClick={handleLogoutClick}
+        />
+      )}
 
       <div className="flex-1 min-w-0 flex flex-col">
         <Header
           currentPage={currentPage}
+          isAuthenticated={isAuthenticated}
           theme={theme}
           onToggleTheme={() =>
             setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
@@ -187,6 +197,7 @@ export default function App() {
               <HomePage
                 profiles={profiles}
                 plans={plans}
+                isAuthenticated={isAuthenticated}
                 userPlan={user?.plan || 'Free'}
                 theme={theme}
                 onSetTheme={setTheme}
@@ -229,8 +240,12 @@ export default function App() {
               <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
                 <MatchesPage
                   profiles={profiles}
+                  interests={interests}
+                  isLoading={profilesLoading}
                   onOpenDetail={openProfileDetailPage}
                   onOpenChat={handleOpenChat}
+                  onToggleLike={(id) => toggleLikeMutation.mutate(id)}
+                  onSendInterest={(id) => sendInterestMutation.mutate(id)}
                 />
               </main>
             }
@@ -241,6 +256,7 @@ export default function App() {
               <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
                 <LikedPage
                   profiles={profiles}
+                  shortlist={shortlist}
                   onOpenDetail={openProfileDetailPage}
                   onToggleLike={(id) => toggleLikeMutation.mutate(id)}
                   onNavigate={goToPage}
@@ -298,7 +314,7 @@ export default function App() {
             onClose={() => setModalState(null)}
             onLoginSuccess={() => {
               setModalState(null);
-              if (currentPage === 'loggedout') goToPage('home');
+              goToPage('matches');
               showToast('Logged in to Laventra!', 'check-circle-2');
             }}
           />

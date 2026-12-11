@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { useProfileDetailQuery } from '../hooks/useLaventraData';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -24,7 +25,28 @@ export default function ProfileDetailPage({
   onOpenDetail,
 }) {
   const { id } = useParams();
-  const p = allProfiles.find((x) => x.id === id) || allProfiles[0];
+  const { data: fetchedProfile } = useProfileDetailQuery(id);
+  const p =
+    fetchedProfile ||
+    allProfiles.find((x) => x.id === id) ||
+    allProfiles[0];
+
+  if (!p) {
+    return (
+      <div className="surface-card rounded-3xl p-10 text-center space-y-3">
+        <h2 className="font-serif-brand text-xl font-bold">
+          Loading profile details...
+        </h2>
+        <button
+          type="button"
+          onClick={onBack}
+          className="px-5 py-2 rounded-xl btn-secondary text-xs font-semibold"
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  }
   const similar = allProfiles.filter((x) => x.id !== p.id).slice(0, 3);
   const backLabel =
     previousPage === 'home'

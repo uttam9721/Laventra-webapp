@@ -4,8 +4,11 @@ import { useAuth } from '../context/AuthContext';
 
 export function OtpLoginModal({ onClose, onLoginSuccess }) {
   const { sendOtp, verifyOtp } = useAuth();
+  const [mode, setMode] = useState('otp'); // 'otp' | 'password'
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -38,11 +41,18 @@ export function OtpLoginModal({ onClose, onLoginSuccess }) {
     }
   };
 
+  const handlePasswordLogin = (e) => {
+    e.preventDefault();
+    setError(
+      'Backend uses Twilio Mobile OTP for secure login. Please switch to Mobile OTP tab.'
+    );
+  };
+
   return (
     <div className="p-6 sm:p-7 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-serif-brand text-2xl font-bold">
-          OTP Login · Laventra
+          Login · Laventra
         </h3>
         <button
           type="button"
@@ -52,52 +62,111 @@ export function OtpLoginModal({ onClose, onLoginSuccess }) {
           <X className="w-4 h-4" />
         </button>
       </div>
-      <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-        {otpSent
-          ? `Enter the 6-digit OTP sent to +91 ${phone}.`
-          : 'Sign in with your 10-digit mobile number via Twilio OTP.'}
-      </p>
+
+      {/* Login Mode Tabs */}
+      <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl surface-subtle">
+        <button
+          type="button"
+          onClick={() => {
+            setMode('otp');
+            setError('');
+          }}
+          className={`py-2 rounded-xl text-xs font-bold transition ${
+            mode === 'otp' ? 'btn-primary' : ''
+          }`}
+        >
+          Mobile OTP
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode('password');
+            setError('');
+          }}
+          className={`py-2 rounded-xl text-xs font-bold transition ${
+            mode === 'password' ? 'btn-primary' : ''
+          }`}
+        >
+          Email / Password
+        </button>
+      </div>
+
       {error && (
         <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs font-medium">
           {error}
         </div>
       )}
-      {!otpSent ? (
-        <form onSubmit={handleSendOtp} className="space-y-3.5">
+
+      {mode === 'otp' ? (
+        <>
+          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+            {otpSent
+              ? `Enter the 6-digit OTP sent to +91 ${phone}.`
+              : 'Sign in or register with your 10-digit mobile number via OTP.'}
+          </p>
+          {!otpSent ? (
+            <form onSubmit={handleSendOtp} className="space-y-3.5">
+              <input
+                type="tel"
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="9876543210"
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+                required
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
+              >
+                {loading ? 'Sending OTP...' : 'Send OTP'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+              <input
+                type="text"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="6-digit OTP"
+                className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm tracking-widest font-bold"
+                required
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
+              >
+                {loading ? 'Verifying...' : 'Verify & Login'}
+              </button>
+            </form>
+          )}
+        </>
+      ) : (
+        <form onSubmit={handlePasswordLogin} className="space-y-3.5">
           <input
-            type="tel"
-            maxLength={10}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="9876543210"
+            type="text"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder="Email or Mobile Number"
+            className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
+            required
+          />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
             className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
             required
           />
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
+            className="w-full py-3 rounded-xl btn-primary text-sm font-bold"
           >
-            {loading ? 'Sending OTP...' : 'Send OTP'}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={handleVerifyOtp} className="space-y-3.5">
-          <input
-            type="text"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            placeholder="6-digit OTP"
-            className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm tracking-widest font-bold"
-            required
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl btn-primary text-sm font-bold disabled:opacity-60"
-          >
-            {loading ? 'Verifying...' : 'Verify & Login'}
+            Login
           </button>
         </form>
       )}

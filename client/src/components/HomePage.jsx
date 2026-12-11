@@ -20,12 +20,14 @@ import {
   IMG_HERO_COUPLE,
   FAQS,
 } from '../data/laventraData';
+import { useLanguage } from '../context/LanguageContext';
 
 const COMMUNITIES = ['All', 'Hindu', 'Sikh', 'Muslim'];
 
 export default function HomePage({
   profiles,
   plans = [],
+  isAuthenticated,
   userPlan,
   theme,
   onSetTheme,
@@ -40,6 +42,7 @@ export default function HomePage({
   onOpenInfoModal,
   onShowToast,
 }) {
+  const { t } = useLanguage();
   const [heroReligion, setHeroReligion] = useState('All');
   const [heroCity, setHeroCity] = useState('');
   const [community, setCommunity] = useState('All');
@@ -52,6 +55,10 @@ export default function HomePage({
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      onOpenOtpModal();
+      return;
+    }
     setCommunity(heroReligion);
     setSearch(heroCity);
     onJump('#matches');
@@ -83,109 +90,79 @@ export default function HomePage({
     <div className="flex-1 flex flex-col">
       {/* HERO SECTION */}
       <section id="top" className="relative overflow-hidden">
-        <div className="brand-gradient text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24 lg:pt-14 lg:pb-28">
-            <div className="grid lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/15">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  India&apos;s Family-First Matrimony Platform
-                </div>
+        <div className="relative h-[560px] lg:h-[620px] flex items-center text-white">
+          <img
+            src={IMG_HERO_COUPLE}
+            alt="Happy Indian couple in traditional wear"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#2B071A]/85 via-[#4A0E2E]/45 to-transparent" />
 
-                <h1 className="font-serif-brand text-4xl sm:text-5xl font-bold leading-[1.1] tracking-tight">
-                  Rishta wahi, jo{' '}
-                  <span className="text-amber-300 italic">dil se jude.</span>
-                </h1>
-
-                <p className="text-sm sm:text-base text-pink-100/90 max-w-xl leading-relaxed">
-                  Verified Indian matrimonial profiles, thoughtful family
-                  compatibility, and respectful conversations—crafted for modern
-                  youth and trusted by Indian parents.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={onOpenOtpModal}
-                    className="px-6 py-3 rounded-2xl bg-white text-[#9D174D] font-bold text-sm shadow-xl hover:bg-pink-50 transition flex items-center gap-2"
-                  >
-                    <span>Shuru Karein · Register Free</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onJump('#matches')}
-                    className="px-5 py-3 rounded-2xl bg-white/12 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 transition flex items-center gap-2"
-                  >
-                    <Search className="w-4 h-4 text-amber-300" />
-                    <span>Browse Profiles</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/15 max-w-md">
-                  <div>
-                    <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
-                      100%
-                    </div>
-                    <div className="text-xs text-pink-100/80 mt-0.5">
-                      ID-Verified
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
-                      50K+
-                    </div>
-                    <div className="text-xs text-pink-100/80 mt-0.5">
-                      Families
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
-                      ₹49
-                    </div>
-                    <div className="text-xs text-pink-100/80 mt-0.5">
-                      Plans From
-                    </div>
-                  </div>
-                </div>
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-12 pb-24 lg:pt-16 lg:pb-28">
+            <div className="max-w-2xl space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/15">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                {t('heroBadge')}
               </div>
 
-              <div className="lg:col-span-6 relative">
-                <div className="rounded-[28px] overflow-hidden border-2 border-white/20 shadow-2xl aspect-[16/11] relative">
-                  <img
-                    src={IMG_HERO_COUPLE}
-                    alt="Happy Indian couple in traditional wear"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-4 px-3 py-1.5 rounded-2xl bg-black/55 backdrop-blur-md border border-white/20 flex items-center gap-1.5 text-xs font-semibold">
-                    <ShieldCheck className="w-4 h-4 text-amber-300" />
-                    <span>Privacy Protected</span>
+              <h1 className="font-serif-brand text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
+                {t('heroTitle1')}{' '}
+                <span className="text-amber-300 italic">{t('heroTitle2')}</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-pink-100/90 max-w-xl leading-relaxed">
+                {t('heroSubtitle')}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    isAuthenticated ? onNavigate('profile') : onOpenOtpModal()
+                  }
+                  className="px-6 py-3 rounded-2xl bg-white text-[#9D174D] font-bold text-sm shadow-xl hover:bg-pink-50 transition flex items-center gap-2"
+                >
+                  <span>
+                    {isAuthenticated ? t('profile') : t('registerFree')}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    isAuthenticated ? onJump('#matches') : onOpenOtpModal()
+                  }
+                  className="px-5 py-3 rounded-2xl bg-white/12 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 transition flex items-center gap-2"
+                >
+                  <Search className="w-4 h-4 text-amber-300" />
+                  <span>{t('browseProfiles')}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/15 max-w-md">
+                <div>
+                  <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
+                    100%
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail('p3')}
-                    className="text-left absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 text-[#1F111A] rounded-2xl p-3 shadow-xl flex items-center gap-3 max-w-sm hover:scale-[1.01] transition"
-                  >
-                    <img
-                      src={IMG_PINK}
-                      alt="Ananya Sharma"
-                      className="w-12 h-12 rounded-xl object-cover object-top shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-serif-brand font-bold text-sm truncate">
-                          Ananya Sharma, 24
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                          90% Match
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-gray-600 truncate">
-                        Doctor · Delhi NCR · Click to view profile
-                      </div>
-                    </div>
-                  </button>
+                  <div className="text-xs text-pink-100/80 mt-0.5">
+                    ID-Verified
+                  </div>
+                </div>
+                <div>
+                  <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
+                    50K+
+                  </div>
+                  <div className="text-xs text-pink-100/80 mt-0.5">
+                    Families
+                  </div>
+                </div>
+                <div>
+                  <div className="font-serif-brand text-2xl sm:text-3xl font-bold text-amber-300">
+                    ₹49
+                  </div>
+                  <div className="text-xs text-pink-100/80 mt-0.5">
+                    Plans From
+                  </div>
                 </div>
               </div>
             </div>
@@ -230,7 +207,7 @@ export default function HomePage({
                 type="submit"
                 className="w-full py-2.5 px-4 rounded-xl btn-primary text-sm font-bold flex items-center justify-center gap-2"
               >
-                <Search className="w-4 h-4" /> Find Matches
+                <Search className="w-4 h-4" /> {t('findMatches')}
               </button>
             </div>
           </form>
@@ -242,10 +219,10 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
-              Why Families Trust Laventra
+              {t('whyTrust')}
             </span>
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold mt-3">
-              Designed for Serious, Respectful Rishtas
+              {t('designedFor')}
             </h2>
           </div>
 
@@ -397,9 +374,8 @@ export default function HomePage({
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveShowcase(tab.key)}
-                  className={`showcase-tab ${
-                    activeShowcase === tab.key ? 'active' : ''
-                  } px-4 py-2 rounded-xl btn-secondary text-xs font-semibold`}
+                  className={`showcase-tab ${activeShowcase === tab.key ? 'active' : ''
+                    } px-4 py-2 rounded-xl btn-secondary text-xs font-semibold`}
                 >
                   {tab.label}
                 </button>
@@ -556,18 +532,16 @@ export default function HomePage({
                         <button
                           type="button"
                           onClick={() => onSetTheme('light')}
-                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold ${
-                            theme === 'light' ? 'btn-primary' : 'btn-secondary'
-                          }`}
+                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold ${theme === 'light' ? 'btn-primary' : 'btn-secondary'
+                            }`}
                         >
                           Light
                         </button>
                         <button
                           type="button"
                           onClick={() => onSetTheme('dark')}
-                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold ${
-                            theme === 'dark' ? 'btn-primary' : 'btn-secondary'
-                          }`}
+                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold ${theme === 'dark' ? 'btn-primary' : 'btn-secondary'
+                            }`}
                         >
                           Dark
                         </button>
@@ -597,192 +571,191 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* BROWSE PROFILES */}
-      <section
-        id="matches"
-        className="py-16 sm:py-20 border-t"
-        style={{
-          background: 'var(--bg-subtle)',
-          borderColor: 'var(--border-soft)',
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
-                Verified Profiles
-              </span>
-              <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold mt-2">
-                Browse Handpicked Matches
-              </h2>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-                Click any profile card to open its dedicated detail page.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name, city..."
-                  className="pl-9 pr-3.5 py-2 rounded-xl input-surface text-sm w-48 sm:w-56"
-                />
+      {/* BROWSE PROFILES (Authenticated Only) */}
+      {isAuthenticated && (
+        <section
+          id="matches"
+          className="py-16 sm:py-20 border-t"
+          style={{
+            background: 'var(--bg-subtle)',
+            borderColor: 'var(--border-soft)',
+          }}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+              <div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
+                  Verified Profiles
+                </span>
+                <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold mt-2">
+                  Browse Handpicked Matches
+                </h2>
+                <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
+                  Click any profile card to open its dedicated detail page.
+                </p>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {COMMUNITIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCommunity(c)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
-                      community === c ? 'btn-primary' : 'btn-secondary'
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {!filteredProfiles.length ? (
-              <div className="sm:col-span-2 xl:col-span-3 surface-card rounded-3xl p-10 text-center space-y-3">
-                <div className="font-serif-brand text-xl font-bold">
-                  No matching profiles found
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search name, city..."
+                    className="pl-9 pr-3.5 py-2 rounded-xl input-surface text-sm w-48 sm:w-56"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCommunity('All');
-                    setSearch('');
-                  }}
-                  className="px-5 py-2 rounded-xl btn-primary text-xs font-bold"
-                >
-                  Show All Profiles
-                </button>
+                <div className="flex flex-wrap gap-1.5">
+                  {COMMUNITIES.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCommunity(c)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${community === c ? 'btn-primary' : 'btn-secondary'
+                        }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
               </div>
-            ) : (
-              filteredProfiles.map((p) => (
-                <article
-                  key={p.id}
-                  onClick={() => onOpenDetail(p.id)}
-                  className="surface-card rounded-3xl overflow-hidden flex flex-col group hover:-translate-y-1 transition cursor-pointer"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <img
-                      src={p.photo}
-                      alt={p.name}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold badge-verified flex items-center gap-1">
-                      <BadgeCheck className="w-3.5 h-3.5" /> Verified
-                    </span>
-                    <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold badge-match">
-                      ✦ {p.match}% Match
-                    </span>
-                    {p.online && (
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] bg-black/65 text-emerald-300 font-medium">
-                        ● Online
-                      </span>
-                    )}
+            </div>
+
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {!filteredProfiles.length ? (
+                <div className="sm:col-span-2 xl:col-span-3 surface-card rounded-3xl p-10 text-center space-y-3">
+                  <div className="font-serif-brand text-xl font-bold">
+                    No matching profiles found
                   </div>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-serif-brand text-xl font-bold group-hover:text-pink-600 transition">
-                          {p.name}, {p.age}
-                        </h3>
-                        <div
-                          className="text-xs font-medium mt-0.5"
-                          style={{ color: 'var(--text-muted)' }}
-                        >
-                          {p.religion} · {p.community}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCommunity('All');
+                      setSearch('');
+                    }}
+                    className="px-5 py-2 rounded-xl btn-primary text-xs font-bold"
+                  >
+                    Show All Profiles
+                  </button>
+                </div>
+              ) : (
+                filteredProfiles.map((p) => (
+                  <article
+                    key={p.id}
+                    onClick={() => onOpenDetail(p.id)}
+                    className="surface-card rounded-3xl overflow-hidden flex flex-col group hover:-translate-y-1 transition cursor-pointer"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src={p.photo}
+                        alt={p.name}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold badge-verified flex items-center gap-1">
+                        <BadgeCheck className="w-3.5 h-3.5" /> Verified
+                      </span>
+                      <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold badge-match">
+                        ✦ {p.match}% Match
+                      </span>
+                      {p.online && (
+                        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] bg-black/65 text-emerald-300 font-medium">
+                          ● Online
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-serif-brand text-xl font-bold group-hover:text-pink-600 transition">
+                            {p.name}, {p.age}
+                          </h3>
+                          <div
+                            className="text-xs font-medium mt-0.5"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {p.religion} · {p.community}
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleLike(p.id);
+                          }}
+                          title="Like Profile"
+                          className="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center shrink-0"
+                        >
+                          <Heart
+                            className={`w-4 h-4 ${p.liked ? 'fill-pink-600 text-pink-600' : ''
+                              }`}
+                          />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleLike(p.id);
-                        }}
-                        title="Like Profile"
-                        className="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center shrink-0"
+                      <div
+                        className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs"
+                        style={{ color: 'var(--text-muted)' }}
                       >
-                        <Heart
-                          className={`w-4 h-4 ${
-                            p.liked ? 'fill-pink-600 text-pink-600' : ''
-                          }`}
-                        />
-                      </button>
-                    </div>
-                    <div
-                      className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      <span>📍 {p.city}</span>
-                      <span>📏 {p.height}</span>
-                      <span>💼 {p.profession}</span>
-                    </div>
-                    <p
-                      className="mt-3 text-xs sm:text-sm leading-relaxed line-clamp-2 flex-1"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      {p.bio}
-                    </p>
-                    <div
-                      className="mt-4 pt-3 border-t flex gap-2"
-                      style={{ borderColor: 'var(--border-soft)' }}
-                    >
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenDetail(p.id);
-                        }}
-                        className="px-3.5 py-2.5 rounded-xl btn-secondary text-xs font-semibold"
+                        <span>📍 {p.city}</span>
+                        <span>📏 {p.height}</span>
+                        <span>💼 {p.profession}</span>
+                      </div>
+                      <p
+                        className="mt-3 text-xs sm:text-sm leading-relaxed line-clamp-2 flex-1"
+                        style={{ color: 'var(--text-muted)' }}
                       >
-                        View Page
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (p.status === 'mutual') onOpenChat(p.id);
-                          else onSendInterest(p.id);
-                        }}
-                        className={`flex-1 py-2.5 rounded-xl ${
-                          p.status !== 'none'
+                        {p.bio}
+                      </p>
+                      <div
+                        className="mt-4 pt-3 border-t flex gap-2"
+                        style={{ borderColor: 'var(--border-soft)' }}
+                      >
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenDetail(p.id);
+                          }}
+                          className="px-3.5 py-2.5 rounded-xl btn-secondary text-xs font-semibold"
+                        >
+                          View Page
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (p.status === 'mutual') onOpenChat(p.id);
+                            else onSendInterest(p.id);
+                          }}
+                          className={`flex-1 py-2.5 rounded-xl ${p.status !== 'none'
                             ? 'surface-subtle opacity-80'
                             : 'btn-primary'
-                        } text-xs font-semibold flex items-center justify-center gap-1.5`}
-                      >
-                        {p.status === 'mutual' ? (
-                          <>
-                            <MessageCircle className="w-3.5 h-3.5" /> Mutual Match
-                          </>
-                        ) : p.status === 'sent' ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" /> Interest Sent
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-3.5 h-3.5" /> Send Interest
-                          </>
-                        )}
-                      </button>
+                            } text-xs font-semibold flex items-center justify-center gap-1.5`}
+                        >
+                          {p.status === 'mutual' ? (
+                            <>
+                              <MessageCircle className="w-3.5 h-3.5" /> Mutual Match
+                            </>
+                          ) : p.status === 'sent' ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" /> Interest Sent
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-3.5 h-3.5" /> Send Interest
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))
-            )}
+                  </article>
+                ))
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* MEMBERSHIP PLANS */}
       <section id="membership" className="py-16 sm:py-20">
@@ -792,24 +765,22 @@ export default function HomePage({
               Transparent Pricing
             </span>
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold">
-              Choose Your Membership Plan
+              {t('choosePlan')}
             </h2>
             <div className="inline-flex items-center p-1 rounded-2xl surface-subtle mt-2">
               <button
                 type="button"
                 onClick={() => setBilling('monthly')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold ${
-                  billing === 'monthly' ? 'btn-primary' : ''
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold ${billing === 'monthly' ? 'btn-primary' : ''
+                  }`}
               >
                 Monthly
               </button>
               <button
                 type="button"
                 onClick={() => setBilling('annual')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold ${
-                  billing === 'annual' ? 'btn-primary' : ''
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold ${billing === 'annual' ? 'btn-primary' : ''
+                  }`}
               >
                 Annual (Save 20%)
               </button>
@@ -819,19 +790,19 @@ export default function HomePage({
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {plans.map((plan) => {
               const price = billing === 'annual' ? plan.annual : plan.monthly;
-              const isActive = userPlan === plan.id;
+              const isActive =
+                String(userPlan || 'Free').toLowerCase() ===
+                String(plan.id || '').toLowerCase();
               return (
                 <div
                   key={plan.id}
-                  className={`surface-card rounded-3xl p-5 flex flex-col relative ${
-                    plan.highlight ? 'ring-2 ring-amber-500' : ''
-                  }`}
+                  className={`surface-card rounded-3xl p-5 flex flex-col relative ${plan.highlight ? 'ring-2 ring-amber-500' : ''
+                    }`}
                 >
                   {plan.badge ? (
                     <span
-                      className={`self-start mb-3 px-3 py-1 rounded-full text-[11px] font-bold ${
-                        plan.highlight ? 'btn-gold' : 'badge-verified'
-                      }`}
+                      className={`self-start mb-3 px-3 py-1 rounded-full text-[11px] font-bold ${plan.highlight ? 'btn-gold' : 'badge-verified'
+                        }`}
                     >
                       {plan.badge}
                     </span>
@@ -876,13 +847,12 @@ export default function HomePage({
                   <button
                     type="button"
                     onClick={() => onOpenPlanModal(plan.id)}
-                    className={`mt-5 w-full py-2.5 rounded-xl ${
-                      isActive
-                        ? 'surface-subtle opacity-80'
-                        : plan.highlight
+                    className={`mt-5 w-full py-2.5 rounded-xl ${isActive
+                      ? 'surface-subtle opacity-80'
+                      : plan.highlight
                         ? 'btn-gold'
                         : 'btn-primary'
-                    } text-xs font-bold`}
+                      } text-xs font-bold`}
                   >
                     {isActive ? '✓ Active Plan' : `Choose ${plan.name}`}
                   </button>
@@ -899,9 +869,8 @@ export default function HomePage({
             >
               <span>Compare All Plan Features</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${
-                  showCompare ? 'rotate-180' : ''
-                }`}
+                className={`w-4 h-4 transition-transform ${showCompare ? 'rotate-180' : ''
+                  }`}
               />
             </button>
           </div>
@@ -997,7 +966,7 @@ export default function HomePage({
       <section id="faq" className="py-16 sm:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <h2 className="font-serif-brand text-3xl font-bold text-center mb-8">
-            Frequently Asked Questions
+            {t('faqTitle')}
           </h2>
           <div className="space-y-3">
             {FAQS.map((item, idx) => (
@@ -1012,9 +981,8 @@ export default function HomePage({
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 shrink-0 transition-transform ${
-                      openFaq === idx ? 'rotate-180 text-pink-600' : ''
-                    }`}
+                    className={`w-4 h-4 shrink-0 transition-transform ${openFaq === idx ? 'rotate-180 text-pink-600' : ''
+                      }`}
                   />
                 </button>
                 {openFaq === idx && (
@@ -1097,53 +1065,101 @@ export default function HomePage({
 
       {/* FOOTER */}
       <footer
-        className="border-t py-8 mt-auto"
+        className="border-t pt-12 pb-8 mt-auto"
         style={{
           borderColor: 'var(--border-soft)',
           background: 'var(--bg-card)',
         }}
       >
-        <div
-          className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <div className="font-serif-brand font-bold text-base text-[var(--text-main)]">
-            Laventra · Rishta wahi, jo dil se jude.
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b" style={{ borderColor: 'var(--border-soft)' }}>
+            <div className="space-y-3">
+              <div className="font-serif-brand font-bold text-2xl text-[var(--text-main)]">
+                Laventra
+              </div>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                Rishta wahi, jo dil se jude. India&apos;s family-first matrimony platform with 100% OTP &amp; ID-verified profiles and zero-spam privacy.
+              </p>
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href="https://www.linkedin.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Laventra on LinkedIn"
+                  className="w-9 h-9 rounded-xl btn-secondary flex items-center justify-center hover:text-pink-600 transition"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
+                </a>
+                <a
+                  href="https://www.instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Laventra on Instagram"
+                  className="w-9 h-9 rounded-xl btn-secondary flex items-center justify-center hover:text-pink-600 transition"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+                </a>
+                <a
+                  href="https://www.facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Laventra on Facebook"
+                  className="w-9 h-9 rounded-xl btn-secondary flex items-center justify-center hover:text-pink-600 transition"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
+                </a>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider">Explore</h3>
+              <ul className="space-y-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <li><button type="button" onClick={() => onJump('#features')} className="hover:text-pink-600">Why Laventra</button></li>
+                <li><button type="button" onClick={() => onJump('#how-it-works')} className="hover:text-pink-600">How It Works</button></li>
+                <li><button type="button" onClick={() => onJump('#membership')} className="hover:text-pink-600">Membership Plans</button></li>
+                <li><button type="button" onClick={() => onJump('#stories')} className="hover:text-pink-600">Success Stories</button></li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider">Communities</h3>
+              <ul className="space-y-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <li>Hindu Matrimony</li>
+                <li>Sikh Matrimony</li>
+                <li>Muslim Matrimony</li>
+                <li>NRI &amp; Metro Cities</li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider">Trust &amp; Support</h3>
+              <ul className="space-y-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenInfoModal(
+                        'Privacy & Safety',
+                        'Laventra hides your mobile number until mutual interest and lets you control photo visibility anytime.'
+                      )
+                    }
+                    className="hover:text-pink-600"
+                  >
+                    Privacy &amp; Safety
+                  </button>
+                </li>
+                <li><button type="button" onClick={() => onJump('#faq')} className="hover:text-pink-600">FAQ</button></li>
+                <li>support@laventra.com</li>
+              </ul>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={() => onJump('#features')}
-              className="hover:text-pink-600"
-            >
-              Why Laventra
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#matches')}
-              className="hover:text-pink-600"
-            >
-              Browse Profiles
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#membership')}
-              className="hover:text-pink-600"
-            >
-              Membership
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenInfoModal(
-                  'Privacy & Safety',
-                  'Laventra hides your mobile number until mutual interest and lets you control photo visibility anytime.'
-                )
-              }
-              className="hover:text-pink-600"
-            >
-              Privacy
-            </button>
+
+          <div
+            className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <div>© {new Date().getFullYear()} Laventra Matrimony. All rights reserved.</div>
+            <div>Made with care for Indian families</div>
           </div>
         </div>
       </footer>

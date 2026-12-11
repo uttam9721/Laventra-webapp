@@ -10,6 +10,7 @@ import {
   Crown,
   LogOut,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Sidebar({
   open,
@@ -25,6 +26,7 @@ export default function Sidebar({
   onOpenOtpModal,
   onLogoutClick,
 }) {
+  const { t } = useLanguage();
   const initials =
     user.name
       .split(' ')
@@ -142,7 +144,7 @@ export default function Sidebar({
             } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
           >
             <span className="flex items-center gap-3">
-              <Home className="w-4 h-4" /> Home
+              <Home className="w-4 h-4" /> {t('home')}
             </span>
           </button>
 
@@ -154,7 +156,7 @@ export default function Sidebar({
             } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
           >
             <span className="flex items-center gap-3">
-              <Sparkles className="w-4 h-4" /> Matches
+              <Sparkles className="w-4 h-4" /> {t('matches')}
             </span>
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
               {matchCount}
@@ -169,7 +171,7 @@ export default function Sidebar({
             } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
           >
             <span className="flex items-center gap-3">
-              <Heart className="w-4 h-4" /> Liked
+              <Heart className="w-4 h-4" /> {t('liked')}
             </span>
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
               {likedCount}
@@ -184,7 +186,7 @@ export default function Sidebar({
             } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
           >
             <span className="flex items-center gap-3">
-              <MessageCircle className="w-4 h-4" /> Chat
+              <MessageCircle className="w-4 h-4" /> {t('chat')}
             </span>
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
               {chatCount}
@@ -199,7 +201,7 @@ export default function Sidebar({
             } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
           >
             <span className="flex items-center gap-3">
-              <User className="w-4 h-4" /> Profile
+              <User className="w-4 h-4" /> {t('profile')}
             </span>
           </button>
 
@@ -245,7 +247,7 @@ export default function Sidebar({
             className="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-rose-600 hover:bg-rose-500/10 transition"
           >
             <LogOut className="w-4 h-4" />
-            <span>{loggedIn ? 'Logout' : 'Sign In'}</span>
+            <span>{loggedIn ? t('logout') : t('signIn')}</span>
           </button>
         </div>
       </aside>

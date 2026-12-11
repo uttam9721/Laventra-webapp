@@ -13,88 +13,103 @@ const PAGE_TITLES = {
 
 export default function Header({
   currentPage,
+  isAuthenticated,
   theme,
   onToggleTheme,
   onOpenSidebar,
   onJump,
   onNavigate,
-  likedCount,
   onOpenOtpModal,
 }) {
   const { language, setLanguage, t } = useLanguage();
 
   return (
     <header className="sticky top-0 z-30 surface-card border-x-0 border-t-0 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={onOpenSidebar}
+              className="lg:hidden w-9 h-9 rounded-xl btn-secondary flex items-center justify-center"
+              aria-label="Open sidebar"
+            >
+              <PanelLeft className="w-5 h-5" />
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onOpenSidebar}
-            className="lg:hidden w-9 h-9 rounded-xl btn-secondary flex items-center justify-center"
-            aria-label="Open sidebar"
+            onClick={() => onNavigate('home')}
+            className={`flex items-center gap-2 text-left ${
+              isAuthenticated ? 'lg:hidden' : ''
+            }`}
           >
-            <PanelLeft className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center shadow-sm">
+              <Heart className="w-4 h-4 text-amber-300" />
+            </div>
+            <span className="font-serif-brand text-lg font-bold">
+              {PAGE_TITLES[currentPage] || 'Laventra'}
+            </span>
           </button>
 
-          {/* Desktop Website Anchor Links */}
-          <nav
-            className="hidden xl:flex items-center gap-5 text-sm font-medium"
-            aria-label="Website sections"
-          >
+          {/* Desktop Website Anchor Links (shown when logged in) */}
+          {isAuthenticated && (
+            <nav
+              className="hidden lg:flex items-center gap-5 text-sm font-medium ml-2"
+              aria-label="Website sections"
+            >
             <button
               type="button"
               onClick={() => onJump('#features')}
               className="hover:text-pink-600 transition"
             >
-              Why Laventra
+              {t('whyLaventra')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#how-it-works')}
               className="hover:text-pink-600 transition"
             >
-              How It Works
+              {t('howItWorks')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#app-preview')}
               className="hover:text-pink-600 transition"
             >
-              App Tour
+              {t('appTour')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#matches')}
               className="hover:text-pink-600 transition"
             >
-              Browse Profiles
+              {t('browseProfiles')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#membership')}
               className="hover:text-pink-600 transition"
             >
-              Membership
+              {t('membership')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#stories')}
               className="hover:text-pink-600 transition"
             >
-              Stories
+              {t('stories')}
             </button>
             <button
               type="button"
               onClick={() => onJump('#faq')}
               className="hover:text-pink-600 transition"
             >
-              FAQ
+              {t('faq')}
             </button>
           </nav>
-
-          <span className="xl:hidden font-serif-brand text-lg font-bold">
-            {PAGE_TITLES[currentPage] || 'Laventra'}
-          </span>
+          )}
         </div>
 
         {/* Right Actions */}
@@ -126,28 +141,10 @@ export default function Header({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('liked')}
-            title="Liked Profiles"
-            className="relative w-9 h-9 rounded-xl btn-secondary flex items-center justify-center"
-          >
-            <Heart className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-pink-600 text-white text-[10px] font-bold flex items-center justify-center">
-              {likedCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenOtpModal}
-            className="hidden sm:inline-flex px-3.5 py-2 rounded-xl btn-secondary text-xs font-semibold"
-          >
-            {t('otpLogin')}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenOtpModal}
+            onClick={() => (isAuthenticated ? onNavigate('profile') : onOpenOtpModal())}
             className="px-4 py-2 rounded-xl btn-primary text-xs sm:text-sm font-semibold"
           >
-            {t('shuruKarein')}
+            {isAuthenticated ? t('profile') : t('shuruKarein')}
           </button>
         </div>
       </div>
