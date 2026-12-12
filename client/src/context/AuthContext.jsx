@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../api';
 import {
@@ -15,6 +15,15 @@ export function AuthProvider({ children }) {
 
   const isAuthenticated = Boolean(accessToken);
 
+  useEffect(() => {
+    const handleCleared = () => {
+      setAccessToken(null);
+      queryClient.clear();
+    };
+    window.addEventListener('laventra:auth-cleared', handleCleared);
+    return () => window.removeEventListener('laventra:auth-cleared', handleCleared);
+  }, [queryClient]);
+
   const sendOtp = useCallback(async (phone, dialCode = '+91') => {
     return authApi.sendOtp(phone, dialCode);
   }, []);
@@ -22,31 +31,48 @@ export function AuthProvider({ children }) {
   const verifyOtp = useCallback(
     async (phone, otp, dialCode = '+91') => {
       const res = await authApi.verifyOtp(phone, otp, dialCode);
+      const d = res?.data || res || {};
       const token =
         res?.accessToken ||
         res?.token ||
+        res?.jwt ||
         res?.tokens?.accessToken ||
-        res?.data?.accessToken ||
-        res?.data?.token ||
-        res?.data?.tokens?.accessToken;
+        d?.accessToken ||
+        d?.token ||
+        d?.jwt ||
+        d?.tokens?.accessToken ||
+        d?.session?.accessToken;
       const refresh =
         res?.refreshToken ||
         res?.tokens?.refreshToken ||
-        res?.data?.refreshToken ||
-        res?.data?.tokens?.refreshToken;
-      if (token) {
-        setTokens(token, refresh);
-        setAccessToken(token);
+        d?.refreshToken ||
+        d?.tokens?.refreshToken ||
+        d?.session?.refreshToken;
+
+      if (!token) {
+        throw new Error('Authentication token missing in server response.');
       }
-      const initialUser =
-        res?.profile ||
-        res?.user ||
-        res?.data?.profile ||
-        res?.data?.user ||
-        null;
-      if (initialUser) {
-        queryClient.setQueryData(['user'], initialUser);
-      }
+
+      setTokens(token, refresh);
+      setAccessToken(token);
+
+      const userObj = d?.user || res?.user || {};
+      const profileObj = d?.profile || res?.profile || {};
+      const normalizedUser = {
+        ...userObj,
+        ...profileObj,
+        name:
+          profileObj?.name ||
+          profileObj?.fullName ||
+          userObj?.name ||
+          userObj?.fullName ||
+          userObj?.phone ||
+          phone ||
+          'Member',
+        phone: userObj?.phone || profileObj?.phone || phone || '',
+        plan: d?.subscription?.tier || userObj?.plan || profileObj?.plan || 'Free',
+      };
+      queryClient.setQueryData(['user'], normalizedUser);
       queryClient.invalidateQueries();
       return res;
     },

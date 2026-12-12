@@ -53,62 +53,56 @@ export default function Header({
             </span>
           </button>
 
-          {/* Desktop Website Anchor Links (shown when logged in) */}
+          {/* Desktop Member Quick Links (shown when logged in) */}
           {isAuthenticated && (
             <nav
               className="hidden lg:flex items-center gap-5 text-sm font-medium ml-2"
-              aria-label="Website sections"
+              aria-label="Member navigation"
             >
-            <button
-              type="button"
-              onClick={() => onJump('#features')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('whyLaventra')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#how-it-works')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('howItWorks')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#app-preview')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('appTour')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#matches')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('browseProfiles')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#membership')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('membership')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#stories')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('stories')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#faq')}
-              className="hover:text-pink-600 transition"
-            >
-              {t('faq')}
-            </button>
-          </nav>
+              <button
+                type="button"
+                onClick={() => onNavigate('home')}
+                className={`hover:text-pink-600 transition ${
+                  currentPage === 'home' ? 'text-pink-600 font-semibold' : ''
+                }`}
+              >
+                {t('home')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('matches')}
+                className={`hover:text-pink-600 transition ${
+                  currentPage === 'matches' ? 'text-pink-600 font-semibold' : ''
+                }`}
+              >
+                {t('matches')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('liked')}
+                className={`hover:text-pink-600 transition ${
+                  currentPage === 'liked' ? 'text-pink-600 font-semibold' : ''
+                }`}
+              >
+                {t('liked')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('chat')}
+                className={`hover:text-pink-600 transition ${
+                  currentPage === 'chat' ? 'text-pink-600 font-semibold' : ''
+                }`}
+              >
+                {t('chat')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onJump('#membership')}
+                className="hover:text-pink-600 transition"
+              >
+                {t('membership')}
+              </button>
+            </nav>
           )}
         </div>
 

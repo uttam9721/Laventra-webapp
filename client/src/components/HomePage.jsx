@@ -27,6 +27,9 @@ const COMMUNITIES = ['All', 'Hindu', 'Sikh', 'Muslim'];
 export default function HomePage({
   profiles,
   plans = [],
+  plansLoading = false,
+  plansError = false,
+  onRetryPlans,
   isAuthenticated,
   userPlan,
   theme,
@@ -86,17 +89,375 @@ export default function HomePage({
     onShowToast(`Demo app link sent to ${phone}`, 'smartphone');
   };
 
+  if (isAuthenticated) {
+    return (
+      <div className="flex-1 flex flex-col">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-up">
+          {/* MEMBER DASHBOARD HEADER */}
+          <section className="brand-gradient rounded-[28px] p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>{userPlan || 'Free'} Plan · Verified Member</span>
+              </div>
+              <h1 className="font-serif-brand text-3xl sm:text-4xl font-bold leading-tight">
+                {t('heroTitle1')}{' '}
+                <span className="text-amber-300 italic">{t('heroTitle2')}</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-pink-100/90">
+                Explore handpicked verified matches, review detailed family bio-data, and connect respectfully.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('matches')}
+                className="rounded-2xl bg-white/12 hover:bg-white/20 border border-white/15 px-4 py-3 text-left transition"
+              >
+                <div className="font-serif-brand text-2xl font-bold text-amber-300">
+                  {profiles.length}
+                </div>
+                <div className="text-[11px] text-pink-100/85 mt-0.5">
+                  {t('matches')}
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('liked')}
+                className="rounded-2xl bg-white/12 hover:bg-white/20 border border-white/15 px-4 py-3 text-left transition"
+              >
+                <div className="font-serif-brand text-2xl font-bold text-amber-300">
+                  {profiles.filter((p) => p.liked).length}
+                </div>
+                <div className="text-[11px] text-pink-100/85 mt-0.5">
+                  {t('liked')}
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('profile')}
+                className="rounded-2xl bg-white text-[#9D174D] hover:bg-pink-50 px-4 py-3 text-left transition shadow-md"
+              >
+                <div className="font-bold text-xs uppercase tracking-wider">
+                  {t('profile')}
+                </div>
+                <div className="text-[11px] font-semibold mt-1 flex items-center gap-1">
+                  <span>Edit</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </button>
+            </div>
+          </section>
+
+          {/* BROWSE PROFILES */}
+          <section id="matches" className="space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
+                  Verified Profiles
+                </span>
+                <h2 className="font-serif-brand text-2xl sm:text-3xl font-bold mt-2">
+                  Browse Handpicked Matches
+                </h2>
+                <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
+                  Click any profile card to view their complete bio-data and family details.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search name, city..."
+                    className="pl-9 pr-3.5 py-2 rounded-xl input-surface text-sm w-48 sm:w-56"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {COMMUNITIES.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCommunity(c)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
+                        community === c ? 'btn-primary' : 'btn-secondary'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {!filteredProfiles.length ? (
+                <div className="sm:col-span-2 xl:col-span-3 surface-card rounded-3xl p-10 text-center space-y-3">
+                  <div className="font-serif-brand text-xl font-bold">
+                    No matching profiles found
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCommunity('All');
+                      setSearch('');
+                    }}
+                    className="px-5 py-2 rounded-xl btn-primary text-xs font-bold"
+                  >
+                    Show All Profiles
+                  </button>
+                </div>
+              ) : (
+                filteredProfiles.map((p) => (
+                  <article
+                    key={p.id}
+                    onClick={() => onOpenDetail(p.id)}
+                    className="surface-card rounded-3xl overflow-hidden flex flex-col group hover:-translate-y-1 transition cursor-pointer"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src={p.photo}
+                        alt={p.name}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold badge-verified flex items-center gap-1">
+                        <BadgeCheck className="w-3.5 h-3.5" /> Verified
+                      </span>
+                      <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold badge-match">
+                        ✦ {p.match}% Match
+                      </span>
+                      {p.online && (
+                        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] bg-black/65 text-emerald-300 font-medium">
+                          ● Online
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-serif-brand text-xl font-bold group-hover:text-pink-600 transition">
+                            {p.name}, {p.age}
+                          </h3>
+                          <div
+                            className="text-xs font-medium mt-0.5"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {p.religion} · {p.community}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleLike(p.id);
+                          }}
+                          title="Like Profile"
+                          className="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center shrink-0"
+                        >
+                          <Heart
+                            className={`w-4 h-4 ${
+                              p.liked ? 'fill-pink-600 text-pink-600' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      <div
+                        className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        <span>📍 {p.city}</span>
+                        <span>📏 {p.height}</span>
+                        <span>💼 {p.profession}</span>
+                      </div>
+                      <p
+                        className="mt-3 text-xs sm:text-sm leading-relaxed line-clamp-2 flex-1"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {p.bio}
+                      </p>
+                      <div
+                        className="mt-4 pt-3 border-t flex gap-2"
+                        style={{ borderColor: 'var(--border-soft)' }}
+                      >
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenDetail(p.id);
+                          }}
+                          className="px-3.5 py-2.5 rounded-xl btn-secondary text-xs font-semibold"
+                        >
+                          View Page
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (p.status === 'mutual') onOpenChat(p.id);
+                            else onSendInterest(p.id);
+                          }}
+                          className={`flex-1 py-2.5 rounded-xl ${
+                            p.status !== 'none'
+                              ? 'surface-subtle opacity-80'
+                              : 'btn-primary'
+                          } text-xs font-semibold flex items-center justify-center gap-1.5`}
+                        >
+                          {p.status === 'mutual' ? (
+                            <>
+                              <MessageCircle className="w-3.5 h-3.5" /> Mutual Match
+                            </>
+                          ) : p.status === 'sent' ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" /> Interest Sent
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-3.5 h-3.5" /> Send Interest
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* MEMBERSHIP PLANS */}
+          <section
+            id="membership"
+            className="pt-8 border-t space-y-6"
+            style={{ borderColor: 'var(--border-soft)' }}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
+                  {t('transparentPricing')}
+                </span>
+                <h2 className="font-serif-brand text-2xl sm:text-3xl font-bold mt-2">
+                  {t('choosePlan')}
+                </h2>
+              </div>
+              <div className="inline-flex items-center p-1 rounded-2xl surface-subtle self-start">
+                <button
+                  type="button"
+                  onClick={() => setBilling('monthly')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${
+                    billing === 'monthly' ? 'btn-primary' : ''
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBilling('annual')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${
+                    billing === 'annual' ? 'btn-primary' : ''
+                  }`}
+                >
+                  Annual (Save 20%)
+                </button>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {plans.map((plan) => {
+                const price = billing === 'annual' ? plan.annual : plan.monthly;
+                const isActive =
+                  String(userPlan || 'Free').toLowerCase() ===
+                  String(plan.id || '').toLowerCase();
+                return (
+                  <div
+                    key={plan.id}
+                    className={`surface-card rounded-3xl p-5 flex flex-col relative ${
+                      plan.highlight ? 'ring-2 ring-amber-500' : ''
+                    }`}
+                  >
+                    {plan.badge ? (
+                      <span
+                        className={`self-start mb-3 px-3 py-1 rounded-full text-[11px] font-bold ${
+                          plan.highlight ? 'btn-gold' : 'badge-verified'
+                        }`}
+                      >
+                        {plan.badge}
+                      </span>
+                    ) : (
+                      <div className="h-6 mb-3" />
+                    )}
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div>
+                        <h3 className="font-serif-brand text-xl font-bold">
+                          {plan.name}
+                        </h3>
+                        <p
+                          className="text-[11px]"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {plan.subtitle}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div
+                          className="text-2xl font-bold"
+                          style={{ color: 'var(--brand-primary)' }}
+                        >
+                          ₹{price}
+                        </div>
+                        <div
+                          className="text-[10px]"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {price === 0 ? 'Forever' : '/mo'}
+                        </div>
+                      </div>
+                    </div>
+                    <ul className="mt-4 space-y-2 text-xs flex-1">
+                      {(plan.features || []).map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => onOpenPlanModal(plan.id)}
+                      className={`mt-5 w-full py-2.5 rounded-xl ${
+                        isActive
+                          ? 'surface-subtle opacity-80'
+                          : plan.highlight
+                          ? 'btn-gold'
+                          : 'btn-primary'
+                      } text-xs font-bold`}
+                    >
+                      {isActive ? '✓ Active Plan' : `Choose ${plan.name}`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col">
-      {/* HERO SECTION */}
-      <section id="top" className="relative overflow-hidden">
-        <div className="relative h-[560px] lg:h-[620px] flex items-center text-white">
+      {/* HERO SECTION (Public Pre-Login Landing Page) */}
+      <section id="top" className="relative">
+        <div className="relative min-h-[540px] lg:min-h-[600px] flex items-center text-white overflow-hidden">
           <img
             src={IMG_HERO_COUPLE}
             alt="Happy Indian couple in traditional wear"
-            className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_18%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2B071A]/85 via-[#4A0E2E]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1F0413]/92 via-[#4A0E2E]/60 to-[#2B071A]/20" />
 
           <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-12 pb-24 lg:pt-16 lg:pb-28">
             <div className="max-w-2xl space-y-5">
@@ -145,7 +506,7 @@ export default function HomePage({
                     100%
                   </div>
                   <div className="text-xs text-pink-100/80 mt-0.5">
-                    ID-Verified
+                    {t('idVerified')}
                   </div>
                 </div>
                 <div>
@@ -153,7 +514,7 @@ export default function HomePage({
                     50K+
                   </div>
                   <div className="text-xs text-pink-100/80 mt-0.5">
-                    Families
+                    {t('families')}
                   </div>
                 </div>
                 <div>
@@ -161,7 +522,7 @@ export default function HomePage({
                     ₹49
                   </div>
                   <div className="text-xs text-pink-100/80 mt-0.5">
-                    Plans From
+                    {t('plansFrom')}
                   </div>
                 </div>
               </div>
@@ -177,14 +538,14 @@ export default function HomePage({
           >
             <div className="sm:col-span-4">
               <label className="text-[11px] font-semibold uppercase tracking-wider opacity-70 block mb-1">
-                Community / Religion
+                {t('communityLabel')}
               </label>
               <select
                 value={heroReligion}
                 onChange={(e) => setHeroReligion(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
               >
-                <option value="All">All Communities</option>
+                <option value="All">{t('allCommunities')}</option>
                 <option value="Hindu">Hindu</option>
                 <option value="Sikh">Sikh</option>
                 <option value="Muslim">Muslim</option>
@@ -192,13 +553,13 @@ export default function HomePage({
             </div>
             <div className="sm:col-span-5">
               <label className="text-[11px] font-semibold uppercase tracking-wider opacity-70 block mb-1">
-                City or Profession
+                {t('cityOrProf')}
               </label>
               <input
                 type="text"
                 value={heroCity}
                 onChange={(e) => setHeroCity(e.target.value)}
-                placeholder="e.g. Delhi, Bengaluru, Doctor..."
+                placeholder={t('cityPlaceholder')}
                 className="w-full px-3.5 py-2.5 rounded-xl input-surface text-sm"
               />
             </div>
@@ -308,7 +669,7 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold">
-              From First Match to Family Call in 3 Steps
+              {t('stepsTitle')}
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-5">
@@ -353,14 +714,13 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
             <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
-              Interactive App Tour
+              {t('appTourBadge')}
             </span>
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold">
-              Experience the Laventra Mobile App
+              {t('appTourTitle')}
             </h2>
             <p className="text-sm sm:text-base" style={{ color: 'var(--text-muted)' }}>
-              Switch between screens below to preview how Discovery, Bio-Data,
-              Chat, and Privacy work seamlessly.
+              {t('appTourDesc')}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -423,7 +783,11 @@ export default function HomePage({
                           </div>
                           <button
                             type="button"
-                            onClick={() => onOpenDetail('p1')}
+                            onClick={() => {
+                              if (!isAuthenticated) onOpenOtpModal();
+                              else if (profiles[0]?.id) onOpenDetail(profiles[0].id);
+                              else onNavigate('matches');
+                            }}
                             className="w-full mt-2 py-2 rounded-xl btn-primary text-[11px] font-semibold"
                           >
                             Open Detail Page
@@ -483,7 +847,11 @@ export default function HomePage({
                       </div>
                       <button
                         type="button"
-                        onClick={() => onOpenDetail('p3')}
+                        onClick={() => {
+                          if (!isAuthenticated) onOpenOtpModal();
+                          else if (profiles[0]?.id) onOpenDetail(profiles[0].id);
+                          else onNavigate('matches');
+                        }}
                         className="w-full py-2.5 rounded-xl btn-primary text-xs font-bold"
                       >
                         View Full Detail Page
@@ -514,7 +882,9 @@ export default function HomePage({
                     </div>
                     <button
                       type="button"
-                      onClick={() => onNavigate('chat')}
+                      onClick={() =>
+                        isAuthenticated ? onNavigate('chat') : onOpenOtpModal()
+                      }
                       className="mt-auto w-full py-2.5 rounded-xl btn-primary text-xs font-bold"
                     >
                       Open Live Chat Page
@@ -762,7 +1132,7 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
             <span className="px-3 py-1 rounded-full text-xs font-bold badge-verified">
-              Transparent Pricing
+              {t('transparentPricing')}
             </span>
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold">
               {t('choosePlan')}
@@ -788,7 +1158,38 @@ export default function HomePage({
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {plans.map((plan) => {
+            {plansLoading && plans.length === 0 ? (
+              Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="surface-card rounded-3xl p-5 h-72 animate-pulse space-y-4"
+                >
+                  <div className="h-5 w-24 rounded-full bg-pink-500/15" />
+                  <div className="h-7 w-32 rounded-xl bg-pink-500/15" />
+                  <div className="space-y-2 pt-2">
+                    <div className="h-3 w-full rounded bg-pink-500/10" />
+                    <div className="h-3 w-5/6 rounded bg-pink-500/10" />
+                    <div className="h-3 w-4/6 rounded bg-pink-500/10" />
+                  </div>
+                </div>
+              ))
+            ) : plansError && plans.length === 0 ? (
+              <div className="sm:col-span-2 lg:col-span-4 surface-card rounded-3xl p-8 text-center space-y-3">
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Membership plans are waking up from the server.
+                </p>
+                {onRetryPlans && (
+                  <button
+                    type="button"
+                    onClick={onRetryPlans}
+                    className="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold"
+                  >
+                    Reload Plans
+                  </button>
+                )}
+              </div>
+            ) : (
+              plans.map((plan) => {
               const price = billing === 'annual' ? plan.annual : plan.monthly;
               const isActive =
                 String(userPlan || 'Free').toLowerCase() ===
@@ -837,7 +1238,7 @@ export default function HomePage({
                     </div>
                   </div>
                   <ul className="mt-4 space-y-2 text-xs flex-1">
-                    {plan.features.map((f) => (
+                    {(plan.features || []).map((f) => (
                       <li key={f} className="flex items-start gap-2">
                         <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                         <span>{f}</span>
@@ -858,7 +1259,8 @@ export default function HomePage({
                   </button>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
 
           <div className="mt-8 text-center">
@@ -934,7 +1336,7 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold">
-              Couples Who Found Their Forever
+              {t('storiesTitle')}
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -1007,11 +1409,10 @@ export default function HomePage({
         <div className="max-w-7xl mx-auto brand-gradient rounded-[32px] p-7 sm:p-10 text-white flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-serif-brand text-3xl font-bold">
-              Carry Your Rishta Journey Anywhere
+              {t('ctaTitle')}
             </h2>
             <p className="text-sm text-pink-100/90">
-              Get instant match alerts and chat securely on Laventra iOS &amp;
-              Android.
+              {t('ctaDesc')}
             </p>
             <form
               onSubmit={handleAppLinkSubmit}
@@ -1030,7 +1431,7 @@ export default function HomePage({
                 type="submit"
                 className="px-4 py-2.5 rounded-xl btn-gold text-xs sm:text-sm"
               >
-                Send Link
+                {t('sendLink')}
               </button>
             </form>
           </div>

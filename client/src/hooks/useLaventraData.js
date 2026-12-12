@@ -263,3 +263,57 @@ export function useSendMessageMutation() {
     },
   });
 }
+
+export function useMarkChatReadMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profileId) => chatsApi.markRead(profileId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    },
+  });
+}
+
+export function useUploadPhotoMutation(onSuccessToast) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file) => profilesApi.uploadPhoto(file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+      onSuccessToast?.('Photo uploaded successfully!');
+    },
+  });
+}
+
+export function useVerifyProfileMutation(onSuccessToast) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => profilesApi.verifyMe(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+      onSuccessToast?.('Verification request submitted!');
+    },
+  });
+}
+
+export function useSkipProfileMutation(onSuccessToast) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => matchesApi.skip(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      onSuccessToast?.('Profile skipped', 'x');
+    },
+  });
+}
+
+export function useResetSkipsMutation(onSuccessToast) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => matchesApi.resetSkips(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      onSuccessToast?.('Skipped profiles restored!', 'rotate-ccw');
+    },
+  });
+}

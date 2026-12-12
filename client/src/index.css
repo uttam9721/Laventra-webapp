@@ -34,7 +34,23 @@ html[data-theme="dark"] {
   --shadow-card: 0 16px 36px -12px rgba(0, 0, 0, 0.50);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+button:not(:disabled),
+[role="button"],
+a[href],
+select {
+  cursor: pointer;
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-page);

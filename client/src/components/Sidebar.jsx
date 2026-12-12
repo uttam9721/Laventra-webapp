@@ -5,10 +5,11 @@ import {
   Heart,
   MessageCircle,
   User,
-  ShieldCheck,
   Search,
   Crown,
   LogOut,
+  ChevronRight,
+  BadgeCheck,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -27,13 +28,28 @@ export default function Sidebar({
   onLogoutClick,
 }) {
   const { t } = useLanguage();
+  const displayName = String(
+    user?.name || user?.fullName || user?.phone || 'Member'
+  );
   const initials =
-    user.name
+    displayName
       .split(' ')
+      .filter(Boolean)
       .map((w) => w[0])
       .join('')
       .slice(0, 2)
-      .toUpperCase() || 'UM';
+      .toUpperCase() || 'LM';
+
+  const planName = user?.plan || 'Free';
+  const isFreePlan = String(planName).toLowerCase() === 'free';
+
+  const navItems = [
+    { key: 'home', label: t('home'), icon: Home },
+    { key: 'matches', label: t('matches'), icon: Sparkles, badge: matchCount },
+    { key: 'liked', label: t('liked'), icon: Heart, badge: likedCount },
+    { key: 'chat', label: t('chat'), icon: MessageCircle, badge: chatCount },
+    { key: 'profile', label: t('profile'), icon: User },
+  ];
 
   return (
     <>
@@ -45,7 +61,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 surface-card border-y-0 border-l-0 flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-68 shrink-0 surface-card border-y-0 border-l-0 flex flex-col transition-transform duration-200 ${
           open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -57,12 +73,12 @@ export default function Sidebar({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-3 text-left group"
           >
-            <div className="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center shadow-md group-hover:scale-105 transition">
               <svg
-                width="19"
-                height="19"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#F8D57E"
@@ -77,7 +93,7 @@ export default function Sidebar({
               <div className="font-serif-brand text-xl font-bold leading-none">
                 Laventra
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider opacity-65">
+              <div className="text-[10px] font-semibold uppercase tracking-widest opacity-60 mt-0.5">
                 Family-First
               </div>
             </div>
@@ -101,29 +117,38 @@ export default function Sidebar({
             <button
               type="button"
               onClick={() => onNavigate('profile')}
-              className="w-full flex items-center gap-3 text-left p-2 rounded-2xl surface-subtle hover:border-pink-500 transition"
+              className="w-full flex items-center gap-3 text-left p-2.5 rounded-2xl surface-subtle hover:border-pink-500/60 transition group"
             >
-              <div className="w-10 h-10 rounded-full brand-gradient text-white font-bold text-xs flex items-center justify-center shrink-0">
-                {initials}
+              <div className="relative shrink-0">
+                <div className="w-11 h-11 rounded-full brand-gradient text-white font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-white/40">
+                  {initials}
+                </div>
+                <span
+                  title="Online"
+                  className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"
+                />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-sm truncate">{user.name}</div>
+                <div className="font-bold text-sm truncate flex items-center gap-1 group-hover:text-pink-600 transition">
+                  <span className="truncate">{displayName}</span>
+                  <BadgeCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                </div>
                 <div
-                  className="text-[11px] truncate flex items-center gap-1"
+                  className="text-[11px] truncate mt-0.5"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  {user.plan} Plan · Verified
+                  {user?.city || planName + ' Plan'} · Verified
                 </div>
               </div>
+              <ChevronRight className="w-4 h-4 opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition shrink-0" />
             </button>
           ) : (
-            <div className="p-2.5 rounded-2xl surface-subtle space-y-2 text-center">
+            <div className="p-3 rounded-2xl surface-subtle space-y-2 text-center">
               <div className="text-xs font-semibold">Guest Mode</div>
               <button
                 type="button"
                 onClick={onOpenOtpModal}
-                className="w-full py-1.5 rounded-xl btn-primary text-xs font-bold"
+                className="w-full py-2 rounded-xl btn-primary text-xs font-bold"
               >
                 Login via OTP
               </button>
@@ -133,118 +158,97 @@ export default function Sidebar({
 
         {/* Sidebar Menu */}
         <nav
-          className="flex-1 p-3 space-y-1 overflow-y-auto"
+          className="flex-1 p-3.5 space-y-5 overflow-y-auto"
           aria-label="Sidebar navigation"
         >
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            className={`sidebar-item ${
-              currentPage === 'home' ? 'active' : ''
-            } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
-          >
-            <span className="flex items-center gap-3">
-              <Home className="w-4 h-4" /> {t('home')}
-            </span>
-          </button>
+          <div className="space-y-1">
+            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest opacity-50">
+              Menu
+            </div>
+            {navItems.map(({ key, label, icon: Icon, badge }) => {
+              const active = currentPage === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onNavigate(key)}
+                  className={`sidebar-item ${
+                    active ? 'active shadow-xs' : ''
+                  } w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-sm relative`}
+                >
+                  <span className="flex items-center gap-3">
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition ${
+                        active
+                          ? 'bg-pink-600 text-white shadow-xs'
+                          : 'bg-black/5 text-current'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{label}</span>
+                  </span>
+                  {badge !== undefined && (
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                        active
+                          ? 'bg-pink-600 text-white'
+                          : 'surface-subtle'
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('matches')}
-            className={`sidebar-item ${
-              currentPage === 'matches' ? 'active' : ''
-            } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
-          >
-            <span className="flex items-center gap-3">
-              <Sparkles className="w-4 h-4" /> {t('matches')}
-            </span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
-              {matchCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('liked')}
-            className={`sidebar-item ${
-              currentPage === 'liked' ? 'active' : ''
-            } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
-          >
-            <span className="flex items-center gap-3">
-              <Heart className="w-4 h-4" /> {t('liked')}
-            </span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
-              {likedCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('chat')}
-            className={`sidebar-item ${
-              currentPage === 'chat' ? 'active' : ''
-            } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
-          >
-            <span className="flex items-center gap-3">
-              <MessageCircle className="w-4 h-4" /> {t('chat')}
-            </span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-600 text-white font-bold">
-              {chatCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('profile')}
-            className={`sidebar-item ${
-              currentPage === 'profile' ? 'active' : ''
-            } w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm`}
-          >
-            <span className="flex items-center gap-3">
-              <User className="w-4 h-4" /> {t('profile')}
-            </span>
-          </button>
-
-          <div
-            className="pt-3 mt-3 border-t space-y-1"
-            style={{ borderColor: 'var(--border-soft)' }}
-          >
-            <div className="px-3 text-[10px] font-bold uppercase tracking-wider opacity-55 mb-1">
-              Website Sections
+          <div className="space-y-1">
+            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest opacity-50">
+              Quick Access
             </div>
             <button
               type="button"
-              onClick={() => onJump('#features')}
-              className="sidebar-item w-full px-3.5 py-2 rounded-xl flex items-center gap-3 text-xs"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" /> Why Laventra
-            </button>
-            <button
-              type="button"
               onClick={() => onJump('#matches')}
-              className="sidebar-item w-full px-3.5 py-2 rounded-xl flex items-center gap-3 text-xs"
+              className="sidebar-item w-full px-3 py-2 rounded-xl flex items-center gap-3 text-xs font-medium"
             >
-              <Search className="w-3.5 h-3.5" /> Browse Profiles
-            </button>
-            <button
-              type="button"
-              onClick={() => onJump('#membership')}
-              className="sidebar-item w-full px-3.5 py-2 rounded-xl flex items-center gap-3 text-xs"
-            >
-              <Crown className="w-3.5 h-3.5 text-amber-500" /> Membership Plans
+              <span className="w-7 h-7 rounded-lg bg-black/5 flex items-center justify-center">
+                <Search className="w-3.5 h-3.5" />
+              </span>
+              <span>{t('browseProfiles')}</span>
             </button>
           </div>
         </nav>
 
-        {/* Bottom Logout Button */}
+        {/* Membership Upgrade Promo + Logout */}
         <div
-          className="p-3 border-t"
+          className="p-3.5 border-t space-y-2.5"
           style={{ borderColor: 'var(--border-soft)' }}
         >
           <button
             type="button"
+            onClick={() => onJump('#membership')}
+            className="w-full p-3 rounded-2xl brand-gradient text-white text-left shadow-md hover:brightness-105 transition group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                <Crown className="w-3.5 h-3.5" />
+                {isFreePlan ? 'Upgrade Membership' : `${planName} Plan`}
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 transition" />
+            </div>
+            <p className="text-[11px] text-pink-100/85 mt-1 leading-snug">
+              {isFreePlan
+                ? 'Unlock verified contacts & priority matches from ₹49/mo.'
+                : 'View or manage your active Laventra membership.'}
+            </p>
+          </button>
+
+          <button
+            type="button"
             onClick={onLogoutClick}
-            className="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-rose-600 hover:bg-rose-500/10 transition"
+            className="w-full px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-rose-600 bg-rose-500/8 hover:bg-rose-500/15 transition"
           >
             <LogOut className="w-4 h-4" />
             <span>{loggedIn ? t('logout') : t('signIn')}</span>

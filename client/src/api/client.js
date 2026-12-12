@@ -22,28 +22,46 @@ export function setTokens(accessToken, refreshToken) {
 export function clearTokens() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('laventra:auth-cleared'));
+  }
 }
 
 async function refreshAccessToken() {
   const refreshToken = getRefreshToken();
   if (!refreshToken) return null;
 
-  const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  });
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
 
-  if (!res.ok) {
-    clearTokens();
+    if (!res.ok) {
+      // Only log out if the refresh token itself is rejected (401/403), not on 5xx cold starts
+      if (res.status === 401 || res.status === 403) {
+        clearTokens();
+      }
+      return null;
+    }
+
+    const data = await res.json();
+    const nextAccess =
+      data?.accessToken ||
+      data?.data?.accessToken ||
+      data?.tokens?.accessToken ||
+      data?.data?.tokens?.accessToken;
+    const nextRefresh =
+      data?.refreshToken ||
+      data?.data?.refreshToken ||
+      data?.tokens?.refreshToken ||
+      data?.data?.tokens?.refreshToken;
+    if (nextAccess) setTokens(nextAccess, nextRefresh || refreshToken);
+    return nextAccess || null;
+  } catch {
     return null;
   }
-
-  const data = await res.json();
-  const nextAccess = data?.accessToken || data?.data?.accessToken;
-  const nextRefresh = data?.refreshToken || data?.data?.refreshToken;
-  if (nextAccess) setTokens(nextAccess, nextRefresh || refreshToken);
-  return nextAccess || null;
 }
 
 export async function apiRequest(path, options = {}) {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { Component, useState, useEffect, useCallback } from 'react';
 import {
   Routes,
   Route,
@@ -6,6 +6,7 @@ import {
   useNavigate,
   useLocation,
 } from 'react-router-dom';
+import { PanelLeft } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
 import {
   useProfilesQuery,
@@ -19,6 +20,12 @@ import {
   useUpdateUserMutation,
   useSelectPlanMutation,
   useSendMessageMutation,
+  useRespondInterestMutation,
+  useMarkChatReadMutation,
+  useUploadPhotoMutation,
+  useVerifyProfileMutation,
+  useSkipProfileMutation,
+  useResetSkipsMutation,
 } from './hooks/useLaventraData';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -56,6 +63,41 @@ const PAGE_TO_ROUTE = {
   loggedout: '/loggedout',
 };
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected error' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <div className="surface-card rounded-3xl p-8 max-w-md w-full text-center space-y-4">
+            <h2 className="font-serif-brand text-2xl font-bold">Something went wrong</h2>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              {this.state.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false, message: '' });
+                window.location.href = '/';
+              }}
+              className="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold"
+            >
+              Reload App
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -63,7 +105,7 @@ export default function App() {
   const { isAuthenticated, logout } = useAuth();
   const [theme, setTheme] = useState('light');
   const [previousPage, setPreviousPage] = useState('home');
-  const [activeChatId, setActiveChatId] = useState('p3');
+  const [activeChatId, setActiveChatId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [modalState, setModalState] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -82,13 +124,24 @@ export default function App() {
     useInterestsQuery();
   const { data: user = null } = useUserQuery();
   const { data: conversations = [] } = useConversationsQuery();
-  const { data: plans = [] } = usePlansQuery();
+  const {
+    data: plans = [],
+    isLoading: plansLoading,
+    isError: plansError,
+    refetch: refetchPlans,
+  } = usePlansQuery();
 
   const toggleLikeMutation = useToggleLikeMutation(showToast);
   const sendInterestMutation = useSendInterestMutation(showToast);
   const updateUserMutation = useUpdateUserMutation(showToast);
   const selectPlanMutation = useSelectPlanMutation(showToast);
   const sendMessageMutation = useSendMessageMutation();
+  const respondInterestMutation = useRespondInterestMutation(showToast);
+  const markChatReadMutation = useMarkChatReadMutation();
+  const uploadPhotoMutation = useUploadPhotoMutation(showToast);
+  const verifyProfileMutation = useVerifyProfileMutation(showToast);
+  const skipProfileMutation = useSkipProfileMutation(showToast);
+  const resetSkipsMutation = useResetSkipsMutation(showToast);
 
   const currentPage = location.pathname.startsWith('/profile/')
     ? 'detail'
@@ -135,9 +188,10 @@ export default function App() {
   const handleOpenChat = useCallback(
     (id) => {
       setActiveChatId(id);
+      if (id) markChatReadMutation.mutate(id);
       goToPage('chat');
     },
-    [goToPage]
+    [goToPage, markChatReadMutation]
   );
 
   const handleLogoutClick = useCallback(async () => {
@@ -157,6 +211,7 @@ export default function App() {
     : Object.keys(conversations).length;
 
   return (
+    <AppErrorBoundary>
     <div className="min-h-screen flex">
       {isAuthenticated && (
         <Sidebar
@@ -176,19 +231,30 @@ export default function App() {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <Header
-          currentPage={currentPage}
-          isAuthenticated={isAuthenticated}
-          theme={theme}
-          onToggleTheme={() =>
-            setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
-          }
-          onOpenSidebar={() => setSidebarOpen(true)}
-          onJump={handleJump}
-          onNavigate={goToPage}
-          likedCount={likedCount}
-          onOpenOtpModal={() => setModalState({ type: 'otp' })}
-        />
+        {isAuthenticated ? (
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="fixed top-3 left-3 z-30 lg:hidden w-9 h-9 rounded-xl btn-secondary flex items-center justify-center"
+            aria-label="Open sidebar"
+          >
+            <PanelLeft className="w-5 h-5" />
+          </button>
+        ) : (
+          <Header
+            currentPage={currentPage}
+            isAuthenticated={false}
+            theme={theme}
+            onToggleTheme={() =>
+              setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+            }
+            onOpenSidebar={() => setSidebarOpen(true)}
+            onJump={handleJump}
+            onNavigate={goToPage}
+            likedCount={likedCount}
+            onOpenOtpModal={() => setModalState({ type: 'otp' })}
+          />
+        )}
 
         <Routes>
           <Route
@@ -197,6 +263,9 @@ export default function App() {
               <HomePage
                 profiles={profiles}
                 plans={plans}
+                plansLoading={plansLoading}
+                plansError={plansError}
+                onRetryPlans={refetchPlans}
                 isAuthenticated={isAuthenticated}
                 userPlan={user?.plan || 'Free'}
                 theme={theme}
@@ -246,6 +315,12 @@ export default function App() {
                   onOpenChat={handleOpenChat}
                   onToggleLike={(id) => toggleLikeMutation.mutate(id)}
                   onSendInterest={(id) => sendInterestMutation.mutate(id)}
+                  onRespondInterest={(id, action) =>
+                    respondInterestMutation.mutate({ id, action })
+                  }
+                  onSkipProfile={(id) => skipProfileMutation.mutate(id)}
+                  onResetSkips={() => resetSkipsMutation.mutate()}
+                  onNavigate={goToPage}
                 />
               </main>
             }
@@ -259,6 +334,8 @@ export default function App() {
                   shortlist={shortlist}
                   onOpenDetail={openProfileDetailPage}
                   onToggleLike={(id) => toggleLikeMutation.mutate(id)}
+                  onSendInterest={(id) => sendInterestMutation.mutate(id)}
+                  onOpenChat={handleOpenChat}
                   onNavigate={goToPage}
                 />
               </main>
@@ -272,7 +349,10 @@ export default function App() {
                   profiles={profiles}
                   conversations={conversations}
                   activeChatId={activeChatId}
-                  onSelectChat={setActiveChatId}
+                  onSelectChat={(id) => {
+                    setActiveChatId(id);
+                    if (id) markChatReadMutation.mutate(id);
+                  }}
                   onSendMessage={(profileId, text) =>
                     sendMessageMutation.mutate({ profileId, text })
                   }
@@ -289,6 +369,10 @@ export default function App() {
                   user={user}
                   isAuthenticated={isAuthenticated}
                   onSaveUser={(updated) => updateUserMutation.mutate(updated)}
+                  onUploadPhoto={(file) => uploadPhotoMutation.mutate(file)}
+                  onVerifyProfile={() => verifyProfileMutation.mutate()}
+                  isUploadingPhoto={uploadPhotoMutation.isPending}
+                  isVerifying={verifyProfileMutation.isPending}
                 />
               </main>
             }
@@ -341,5 +425,6 @@ export default function App() {
 
       <ToastContainer toasts={toasts} />
     </div>
+    </AppErrorBoundary>
   );
 }
